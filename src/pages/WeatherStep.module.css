@@ -1,0 +1,733 @@
+/* ===== 页面布局 ===== */
+.container {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: var(--space-xl) var(--space-lg);
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 全屏背景层：色温铺满整个视口，不受容器宽度限制 */
+.bgLayer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    /* 背景色温由 inline style 动态设置 */
+    transition: background var(--duration-slow) var(--ease);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--color-text);
+    margin-bottom: var(--space-sm);
+}
+
+.subtitle {
+    font-size: 15px;
+    color: var(--color-text-soft);
+    letter-spacing: 0.02em;
+}
+
+/* ===== 卡片网格 ===== */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ===== 卡片 ===== */
+.card {
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--duration-base) var(--ease);
+    box-shadow: var(--shadow-sm);
+    border: 2px solid transparent;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.cardSelected {
+    transform: scale(1.04) translateY(-4px);
+    border-color: var(--color-lavender);
+    box-shadow: var(--shadow-lg);
+}
+
+.cardSelected:hover {
+    transform: scale(1.04) translateY(-4px);
+}
+
+/* 卡片内的天气场景容器（占整个卡片上半部） */
+.scene {
+    position: relative;
+    height: 140px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #F5F1EB 0%, #EBE6DD 100%);
+}
+
+.cardInfo {
+    padding: var(--space-md);
+    text-align: center;
+}
+
+.cardName {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: var(--space-xs);
+}
+
+.cardDesc {
+    font-size: 13px;
+    color: var(--color-text-soft);
+}
+
+/* ===== 隐喻文案盒 ===== */
+.metaphorBox {
+    text-align: center;
+    padding: var(--space-lg);
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-xl);
+    animation: fadeIn var(--duration-slow) var(--ease);
+}
+
+.metaphorLabel {
+    font-size: 13px;
+    color: var(--color-text-soft);
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-sm);
+}
+
+.metaphorText {
+    font-size: 18px;
+    color: var(--color-text);
+    font-family: var(--font-serif);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== 底部按钮 ===== */
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-md);
+    margin-top: auto;
+    padding-top: var(--space-lg);
+}
+
+.btnDisabled {
+    background: var(--color-warm-gray);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+}
+
+.btnDisabled:hover {
+    background: var(--color-warm-gray);
+    transform: none;
+    box-shadow: var(--shadow-sm);
+}
+
+/* ============================================ */
+/* ============ 各天气场景动画 ================ */
+/* ============================================ */
+
+/* ----- 1. 暴风雨 storm ----- */
+.storm {
+    background: linear-gradient(180deg, #4A4E5C 0%, #6B6E7C 100%);
+}
+
+.storm::before,
+.storm::after {
+    content: '';
+    position: absolute;
+    top: -20px;
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.7));
+    animation: rainHeavy 0.5s linear infinite;
+}
+
+.storm::before {
+    left: 20%;
+    animation-delay: 0s;
+}
+
+.storm::after {
+    left: 60%;
+    animation-delay: 0.25s;
+}
+
+.storm .rainExtra1,
+.storm .rainExtra2,
+.storm .rainExtra3 {
+    position: absolute;
+    top: -20px;
+    width: 2px;
+    height: 30px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.7));
+    animation: rainHeavy 0.5s linear infinite;
+}
+
+.storm .rainExtra1 {
+    left: 35%;
+    animation-delay: 0.1s;
+}
+
+.storm .rainExtra2 {
+    left: 75%;
+    animation-delay: 0.3s;
+}
+
+.storm .rainExtra3 {
+    left: 88%;
+    animation-delay: 0.4s;
+}
+
+.storm .lightning {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: white;
+    opacity: 0;
+    animation: flash 4s infinite;
+}
+
+@keyframes rainHeavy {
+    0% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(180px);
+        opacity: 0;
+    }
+}
+
+@keyframes flash {
+
+    0%,
+    95%,
+    100% {
+        opacity: 0;
+    }
+
+    96%,
+    98% {
+        opacity: 0.6;
+    }
+}
+
+/* ----- 2. 沙尘暴 sandstorm ----- */
+.sandstorm {
+    background: linear-gradient(180deg, #B8956A 0%, #D4B589 100%);
+}
+
+.sandstorm .sandLayer1,
+.sandstorm .sandLayer2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(180, 140, 90, 0.5) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 50%, rgba(200, 160, 110, 0.4) 0%, transparent 60%);
+    animation: sandMove 3s linear infinite;
+}
+
+.sandstorm .sandLayer2 {
+    animation-duration: 5s;
+    opacity: 0.6;
+}
+
+@keyframes sandMove {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* ----- 3. 大雾天 fog ----- */
+.fog {
+    background: linear-gradient(180deg, #C5C5C8 0%, #E0E0E2 100%);
+}
+
+.fog .fogLayer1,
+.fog .fogLayer2,
+.fog .fogLayer3 {
+    position: absolute;
+    width: 200%;
+    height: 40px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    animation: fogDrift 8s linear infinite;
+}
+
+.fog .fogLayer1 {
+    top: 30%;
+    animation-delay: 0s;
+}
+
+.fog .fogLayer2 {
+    top: 50%;
+    animation-delay: -3s;
+    opacity: 0.7;
+}
+
+.fog .fogLayer3 {
+    top: 70%;
+    animation-delay: -6s;
+    opacity: 0.5;
+}
+
+@keyframes fogDrift {
+    from {
+        transform: translateX(-50%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+/* ----- 4. 绵绵细雨 drizzle ----- */
+.drizzle {
+    background: linear-gradient(180deg, #A8B5C4 0%, #C4CDD9 100%);
+}
+
+.drizzle .drop {
+    position: absolute;
+    top: -10px;
+    width: 1px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.6);
+    animation: rainLight 1.5s linear infinite;
+}
+
+.drizzle .drop:nth-child(1) {
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.drizzle .drop:nth-child(2) {
+    left: 25%;
+    animation-delay: 0.5s;
+}
+
+.drizzle .drop:nth-child(3) {
+    left: 40%;
+    animation-delay: 0.2s;
+}
+
+.drizzle .drop:nth-child(4) {
+    left: 55%;
+    animation-delay: 0.8s;
+}
+
+.drizzle .drop:nth-child(5) {
+    left: 70%;
+    animation-delay: 0.4s;
+}
+
+.drizzle .drop:nth-child(6) {
+    left: 85%;
+    animation-delay: 1s;
+}
+
+@keyframes rainLight {
+    0% {
+        transform: translateY(0);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translateY(160px);
+        opacity: 0;
+    }
+}
+
+/* ----- 5. 阴天 cloudy ----- */
+.cloudy {
+    background: linear-gradient(180deg, #B0B5BC 0%, #CDD0D6 100%);
+}
+
+.cloudy .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50px;
+    animation: cloudFloat 12s linear infinite;
+}
+
+.cloudy .cloud::before,
+.cloudy .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+}
+
+.cloudy .cloud1 {
+    width: 70px;
+    height: 22px;
+    top: 30%;
+    left: -80px;
+}
+
+.cloudy .cloud1::before {
+    width: 30px;
+    height: 30px;
+    top: -14px;
+    left: 12px;
+}
+
+.cloudy .cloud1::after {
+    width: 24px;
+    height: 24px;
+    top: -10px;
+    left: 38px;
+}
+
+.cloudy .cloud2 {
+    width: 55px;
+    height: 18px;
+    top: 60%;
+    left: -60px;
+    animation-delay: -6s;
+    animation-duration: 14s;
+}
+
+.cloudy .cloud2::before {
+    width: 24px;
+    height: 24px;
+    top: -12px;
+    left: 8px;
+}
+
+.cloudy .cloud2::after {
+    width: 20px;
+    height: 20px;
+    top: -8px;
+    left: 30px;
+}
+
+@keyframes cloudFloat {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(280px);
+    }
+}
+
+/* ----- 6. 多云转晴 partly-cloudy ----- */
+.partly-cloudy {
+    background: linear-gradient(180deg, #D4D9E0 0%, #F0E5D0 100%);
+}
+
+.partly-cloudy .sunPeek {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    width: 50px;
+    height: 50px;
+    background: radial-gradient(circle, #FFD78A 0%, #FFC050 70%, transparent 100%);
+    border-radius: 50%;
+    animation: sunGlow 3s ease-in-out infinite;
+}
+
+.partly-cloudy .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50px;
+    animation: cloudSlow 15s linear infinite;
+}
+
+.partly-cloudy .cloud::before,
+.partly-cloudy .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+}
+
+.partly-cloudy .cloud1 {
+    width: 55px;
+    height: 18px;
+    top: 50%;
+    left: 20px;
+}
+
+.partly-cloudy .cloud1::before {
+    width: 24px;
+    height: 24px;
+    top: -12px;
+    left: 10px;
+}
+
+.partly-cloudy .cloud1::after {
+    width: 20px;
+    height: 20px;
+    top: -8px;
+    left: 30px;
+}
+
+@keyframes sunGlow {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+@keyframes cloudSlow {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(60px);
+    }
+}
+
+/* ----- 7. 雨后彩虹 rainbow ----- */
+.rainbow {
+    background: linear-gradient(180deg, #E8D5E8 0%, #F5E6D3 100%);
+}
+
+.rainbow .arcWrap {
+    position: absolute;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 220px;
+    height: 220px;
+    animation: rainbowAppear 2s ease-out;
+}
+
+.rainbow .band {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border-style: solid;
+    border-color: transparent;
+}
+
+.rainbow .band1 {
+    border-width: 6px;
+    border-top-color: #E8B4B8;
+    transform: scale(1);
+}
+
+.rainbow .band2 {
+    border-width: 6px;
+    border-top-color: #F5C97B;
+    transform: scale(0.9);
+}
+
+.rainbow .band3 {
+    border-width: 6px;
+    border-top-color: #B5C9A8;
+    transform: scale(0.8);
+}
+
+.rainbow .band4 {
+    border-width: 6px;
+    border-top-color: #C4B5D9;
+    transform: scale(0.7);
+}
+
+.rainbow .sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: white;
+    border-radius: 50%;
+    animation: sparkle 2s ease-in-out infinite;
+}
+
+.rainbow .sparkle1 {
+    top: 25%;
+    left: 20%;
+    animation-delay: 0s;
+}
+
+.rainbow .sparkle2 {
+    top: 35%;
+    right: 25%;
+    animation-delay: 0.7s;
+}
+
+.rainbow .sparkle3 {
+    top: 15%;
+    left: 50%;
+    animation-delay: 1.3s;
+}
+
+@keyframes rainbowAppear {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) scale(1);
+    }
+}
+
+@keyframes sparkle {
+
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.4);
+    }
+}
+
+/* ----- 8. 晴空万里 sunny ----- */
+.sunny {
+    background: linear-gradient(180deg, #FFE5A8 0%, #FFD78A 100%);
+}
+
+.sunny .sunWrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    animation: raySpin 12s linear infinite;
+}
+
+.sunny .ray {
+    position: absolute;
+    width: 3px;
+    height: 14px;
+    background: linear-gradient(180deg, rgba(255, 200, 50, 0.9), transparent);
+    border-radius: 2px;
+    top: -52px;
+    left: -1.5px;
+    transform-origin: 1.5px 52px;
+}
+
+.sunny .ray:nth-child(1) {
+    transform: rotate(0deg);
+}
+
+.sunny .ray:nth-child(2) {
+    transform: rotate(45deg);
+}
+
+.sunny .ray:nth-child(3) {
+    transform: rotate(90deg);
+}
+
+.sunny .ray:nth-child(4) {
+    transform: rotate(135deg);
+}
+
+.sunny .ray:nth-child(5) {
+    transform: rotate(180deg);
+}
+
+.sunny .ray:nth-child(6) {
+    transform: rotate(225deg);
+}
+
+.sunny .ray:nth-child(7) {
+    transform: rotate(270deg);
+}
+
+.sunny .ray:nth-child(8) {
+    transform: rotate(315deg);
+}
+
+.sunny .sun {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50px;
+    height: 50px;
+    margin-top: -25px;
+    margin-left: -25px;
+    background: radial-gradient(circle, #FFD000 0%, #FFA500 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 30px rgba(255, 200, 50, 0.6);
+    animation: sunPulse 3s ease-in-out infinite;
+}
+
+@keyframes sunPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes raySpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}

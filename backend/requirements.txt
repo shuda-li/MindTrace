@@ -1,0 +1,15 @@
+# FastAPI 核心
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+pydantic>=2.10.0
+
+# 数据库
+sqlalchemy>=2.0.36
+aiosqlite>=0.20.0
+
+# LLM API (DeepSeek OpenAI兼容)
+openai>=1.58.0
+httpx>=0.28.0
+
+# 可选：ChromaDB 持久化存储（不装也能跑，TF-IDF自动接管）
+# chromadb>=0.5.0

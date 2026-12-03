@@ -1,0 +1,57 @@
+:root {
+    /* 主色调 */
+    --color-bg: #FAF8F5;
+    /* 米白 */
+    --color-surface: #FFFFFF;
+    /* 卡片背景 */
+    --color-warm-gray: #E8E4DF;
+    /* 暖灰 */
+    --color-warm-gray-dark: #D4CEC6;
+    --color-lavender: #C4B5D9;
+    /* 薰衣草紫 */
+    --color-lavender-light: #E0D6EC;
+    --color-lavender-dark: #A593C4;
+
+    /* 文字 */
+    --color-text: #3D3935;
+    /* 主文字 */
+    --color-text-soft: #7A7470;
+    /* 次要文字 */
+    --color-text-muted: #A8A29E;
+    /* 辅助文字 */
+
+    /* 功能色 */
+    --color-accent: #E8B4B8;
+    /* 柔粉 */
+    --color-success: #B5C9A8;
+    /* 柔绿 */
+
+    /* 圆角 */
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-full: 9999px;
+
+    /* 阴影（柔和、无硬边框） */
+    --shadow-sm: 0 2px 8px rgba(61, 57, 53, 0.04);
+    --shadow-md: 0 4px 16px rgba(61, 57, 53, 0.06);
+    --shadow-lg: 0 8px 32px rgba(61, 57, 53, 0.08);
+
+    /* 间距 */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 40px;
+    --space-2xl: 64px;
+
+    /* 字体 */
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", serif;
+
+    /* 过渡 */
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --duration-fast: 200ms;
+    --duration-base: 300ms;
+    --duration-slow: 500ms;
+}

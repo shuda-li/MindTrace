@@ -1,0 +1,353 @@
+/* ===== 容器：定位上下文，让固定背景透出 ===== */
+.container {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: var(--space-xl) var(--space-lg);
+    max-width: 900px;
+    margin: 0 auto;
+    background: transparent;
+}
+
+/* ===== 顶部导航 ===== */
+.topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-xl);
+}
+
+.backBtn {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 8px 18px;
+    border-radius: var(--radius-full);
+    transition: all var(--duration-base) var(--ease);
+}
+
+.backBtn:hover {
+    color: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.pageTitle {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 0.05em;
+    text-shadow: 0 1px 12px rgba(196, 181, 217, 0.3);
+}
+
+.spacer {
+    width: 80px;
+}
+
+.clearAllBtn {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 7px 16px;
+    border-radius: var(--radius-full);
+    transition: all var(--duration-base) var(--ease);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    cursor: pointer;
+}
+
+.clearAllBtn:hover {
+    color: #E74C3C;
+    background: rgba(231, 76, 60, 0.15);
+    border-color: rgba(231, 76, 60, 0.4);
+}
+
+/* ===== 统计卡片 ===== */
+.statsRow {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+}
+
+.statCard {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    padding: var(--space-lg);
+    border-radius: var(--radius-md);
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.statValue {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 300;
+    margin-bottom: 4px;
+}
+
+.statLabel {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.05em;
+}
+
+/* ===== 时间轴 ===== */
+.timeline {
+    position: relative;
+    z-index: 2;
+    padding: var(--space-md) 0;
+}
+
+/* 中间那条竖线 */
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.2) 8%,
+            rgba(255, 255, 255, 0.2) 92%,
+            transparent 100%);
+    transform: translateX(-50%);
+}
+
+/* 每一条记录 */
+.entry {
+    position: relative;
+    display: flex;
+    margin-bottom: var(--space-2xl);
+    animation: slideIn 0.6s var(--ease) backwards;
+}
+
+.entry:nth-child(1) { animation-delay: 0.05s; }
+.entry:nth-child(2) { animation-delay: 0.15s; }
+.entry:nth-child(3) { animation-delay: 0.25s; }
+.entry:nth-child(4) { animation-delay: 0.35s; }
+.entry:nth-child(5) { animation-delay: 0.45s; }
+.entry:nth-child(6) { animation-delay: 0.55s; }
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 左侧/右侧布局 */
+.entryLeft {
+    justify-content: flex-start;
+}
+
+.entryRight {
+    justify-content: flex-end;
+}
+
+/* 时间轴上的圆点 */
+.dot {
+    position: absolute;
+    left: 50%;
+    top: 28px;
+    width: 14px;
+    height: 14px;
+    background: var(--color-lavender);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 3px solid #2d2450;
+    box-shadow: 0 0 8px rgba(196, 181, 217, 0.5), 0 0 0 2px rgba(196, 181, 217, 0.3);
+    z-index: 1;
+}
+
+/* 卡片本体 */
+.card {
+    width: calc(50% - 32px);
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all var(--duration-base) var(--ease);
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.16);
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* 卡片左右指向时间轴的小三角 */
+.entryLeft .card::after {
+    content: '';
+    position: absolute;
+    right: -8px;
+    top: 28px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 8px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+}
+
+.entryRight .card::after {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 28px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 8px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+}
+
+/* 卡片内容 — 暗色背景用浅色文字 */
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+}
+
+.cardDate {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 0.05em;
+}
+
+.weatherBadge {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.cardCharacter {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: var(--space-sm);
+    letter-spacing: 0.03em;
+}
+
+.cardTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: var(--space-md);
+}
+
+.miniTag {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: var(--radius-full);
+    background: rgba(196, 181, 217, 0.3);
+    color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(4px);
+}
+
+.cardStory {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.65);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.expandHint {
+    font-size: 12px;
+    color: rgba(196, 181, 217, 0.8);
+    margin-top: var(--space-sm);
+    letter-spacing: 0.05em;
+}
+
+/* 展开后的完整故事 */
+.cardStoryFull {
+    font-size: 14px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.9);
+    white-space: pre-wrap;
+    font-family: var(--font-serif);
+}
+
+/* ===== 加载/空状态 ===== */
+.loading,
+.empty {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: var(--space-2xl) var(--space-lg);
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.emptyIcon {
+    font-size: 48px;
+    margin-bottom: var(--space-md);
+    opacity: 0.6;
+}
+
+.emptyTitle {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: var(--space-sm);
+    font-weight: 300;
+}
+
+.emptyDesc {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: var(--space-lg);
+}
+
+/* ===== 移动端：时间轴改为单列 ===== */
+@media (max-width: 720px) {
+    .timeline::before {
+        left: 20px;
+    }
+
+    .dot {
+        left: 20px;
+    }
+
+    .entry {
+        justify-content: flex-start !important;
+    }
+
+    .card {
+        width: calc(100% - 56px);
+        margin-left: 56px;
+    }
+
+    .entryLeft .card::after,
+    .entryRight .card::after {
+        left: -8px;
+        right: auto;
+        border-left: none;
+        border-right: 8px solid rgba(255, 255, 255, 0.12);
+        border-top: 8px solid transparent;
+        border-bottom: 8px solid transparent;
+    }
+
+    .statsRow {
+        flex-direction: column;
+    }
+}

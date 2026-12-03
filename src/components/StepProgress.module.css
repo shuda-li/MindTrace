@@ -1,0 +1,32 @@
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: var(--space-lg) 0;
+    margin-bottom: var(--space-xl);
+}
+
+.label {
+    font-size: 14px;
+    color: var(--color-text-soft);
+    margin-right: var(--space-md);
+    letter-spacing: 0.05em;
+}
+
+.dot {
+    width: 32px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--color-warm-gray);
+    transition: all var(--duration-slow) var(--ease);
+}
+
+.dotActive {
+    background: var(--color-lavender);
+    width: 48px;
+}
+
+.dotDone {
+    background: var(--color-lavender-light);
+}

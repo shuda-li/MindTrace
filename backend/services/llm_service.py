@@ -1,14 +1,30 @@
 """DeepSeek API 封装 —— LLM 调用服务"""
 import json
 import logging
+import httpx
 from openai import AsyncOpenAI
-from config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS
+from config import (
+    DEEPSEEK_API_KEY,
+    DEEPSEEK_BASE_URL,
+    LLM_MODEL,
+    LLM_TEMPERATURE,
+    LLM_MAX_TOKENS,
+    LLM_TIMEOUT,
+    LLM_CONNECT_TIMEOUT,
+    LLM_MAX_RETRIES,
+)
 
 logger = logging.getLogger(__name__)
 
 # 如果没有 API Key，服务不会崩溃，但 LLM 调用会返回降级结果
+# 设置连接/总超时与不重试，保证断网或超时时快速降级到 Mock 故事
 _client = (
-    AsyncOpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL)
+    AsyncOpenAI(
+        api_key=DEEPSEEK_API_KEY,
+        base_url=DEEPSEEK_BASE_URL,
+        timeout=httpx.Timeout(LLM_TIMEOUT, connect=LLM_CONNECT_TIMEOUT),
+        max_retries=LLM_MAX_RETRIES,
+    )
     if DEEPSEEK_API_KEY
     else None
 )

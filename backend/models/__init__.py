@@ -1,6 +1,7 @@
 from models.schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
+    RagSource,
     StoryUpdateRequest,
     StoryUpdateResponse,
     HistoryRecord,
@@ -15,6 +16,7 @@ from models.schemas import (
 __all__ = [
     "AnalyzeRequest",
     "AnalyzeResponse",
+    "RagSource",
     "StoryUpdateRequest",
     "StoryUpdateResponse",
     "HistoryRecord",

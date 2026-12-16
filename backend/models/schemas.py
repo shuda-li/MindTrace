@@ -33,6 +33,12 @@ class AnalyzeRequest(BaseModel):
 
 
 # ============ /api/analyze 响应 ============
+class RagSource(BaseModel):
+    id: str = Field(..., description="知识库条目ID")
+    text: str = Field(..., description="检索到的心理学文本")
+    score: float = Field(..., description="TF-IDF 检索得分")
+
+
 class AnalyzeResponse(BaseModel):
     session_id: str
     emotion_summary: str
@@ -40,7 +46,7 @@ class AnalyzeResponse(BaseModel):
     story: str
     comfort_level: str      # high / medium / low
     route: str              # crisis / gentle / explore / positive
-    rag_sources: list[str] = Field(default_factory=list)
+    rag_sources: list[RagSource] = Field(default_factory=list)
 
 
 # ============ /api/story/{id} 请求 ============

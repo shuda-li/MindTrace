@@ -44,7 +44,8 @@ async def analyze(request: AnalyzeRequest, db: AsyncSession = Depends(get_db)):
 
     # === 2. RAG 检索 ===
     rag_service = get_rag_service()
-    rag_texts = rag_service.search_rag(emotion_tags, top_k=3)
+    rag_sources = rag_service.search_rag(emotion_tags, top_k=3)
+    rag_texts = [source["text"] for source in rag_sources]
 
     # === 3. Memory 读取 ===
     memory = await get_user_memory(db, request.user_id)
@@ -128,7 +129,7 @@ async def analyze(request: AnalyzeRequest, db: AsyncSession = Depends(get_db)):
         story=result.get("story", ""),
         comfort_level=result.get("comfort_level", "medium"),
         route=result.get("route", "gentle"),
-        rag_sources=rag_texts,
+        rag_sources=rag_sources,
     )
 
 

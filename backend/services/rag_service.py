@@ -129,7 +129,7 @@ class RAGService:
 
     # ============ 公开接口 ============
 
-    def search_rag(self, emotion_tags: list[str], top_k: int = None) -> list[str]:
+    def search_rag(self, emotion_tags: list[str], top_k: int = None) -> list[dict]:
         """
         根据情绪标签检索相关心理学支持内容。
 
@@ -138,7 +138,8 @@ class RAGService:
             top_k: 返回条数
 
         Returns:
-            list[str]: 最相关的心理学文本
+            list[dict]: [{"id": "attachment_001", "text": "...", "score": 0.42}, ...]
+            无匹配结果时返回空列表 []
         """
         self._lazy_init()
         top_k = top_k or RAG_TOP_K
@@ -148,9 +149,11 @@ class RAGService:
 
         if not emotion_tags:
             import random
-            sample = self._docs[:]
-            random.shuffle(sample)
-            return [d["content"] for d in sample[:top_k]]
+            sample = random.sample(self._docs, min(top_k, len(self._docs)))
+            return [
+                {"id": d.get("id", ""), "text": d.get("content", ""), "score": 0.0}
+                for d in sample
+            ]
 
         # 1. 计算查询向量
         query = " ".join(emotion_tags)
@@ -182,22 +185,34 @@ class RAGService:
         scores.sort(key=lambda x: x[0], reverse=True)
 
         results = []
+        seen_ids = set()
         for score, idx in scores[:top_k]:
             if score > 0.01:  # 过滤完全不相关的结果
-                results.append(self._docs[idx]["content"])
+                doc = self._docs[idx]
+                doc_id = doc.get("id", "")
+                results.append({
+                    "id": doc_id,
+                    "text": doc.get("content", ""),
+                    "score": round(float(score), 4),
+                })
+                seen_ids.add(doc_id)
 
         # 如果结果不足，用关键词兜底
         if len(results) < top_k:
-            results = results or []
-            seen_content = set(results)
-            # 简单关键词补充
+            # 简单关键词补充（无相似度得分的兜底结果记 0.0）
             for doc in self._docs:
                 if len(results) >= top_k:
                     break
-                if doc["content"] not in seen_content:
-                    if any(tag in doc["content"] for tag in emotion_tags):
-                        results.append(doc["content"])
-                        seen_content.add(doc["content"])
+                doc_id = doc.get("id", "")
+                if doc_id in seen_ids:
+                    continue
+                if any(tag in doc.get("content", "") for tag in emotion_tags):
+                    results.append({
+                        "id": doc_id,
+                        "text": doc.get("content", ""),
+                        "score": 0.0,
+                    })
+                    seen_ids.add(doc_id)
 
         return results[:top_k]
 

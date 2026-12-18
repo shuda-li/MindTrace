@@ -33,6 +33,9 @@ class Session(Base):
     # 情绪分析结果
     emotion_tags = Column(Text, nullable=True)          # JSON 数组字符串
     emotion_summary = Column(Text, nullable=True)
+
+    # 用户文字输入（原文），用于安全判定的「最近 1 轮上下文」（safety_spec v1.1 §2.2）
+    user_text = Column(Text, nullable=True)
     
     # 故事内容
     story = Column(Text, nullable=True)

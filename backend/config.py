@@ -46,3 +46,6 @@ MEMORY_WINDOW = 5       # Memory 最近情绪窗口
 LLM_MODEL = "deepseek-chat"
 LLM_TEMPERATURE = 0.7
 LLM_MAX_TOKENS = 1024
+LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "30"))            # 单次请求总超时（秒）
+LLM_CONNECT_TIMEOUT = float(os.getenv("LLM_CONNECT_TIMEOUT", "5"))  # 连接超时（秒），断网快速失败
+LLM_MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "0"))       # 失败不重试，直接走 Mock 降级

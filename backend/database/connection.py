@@ -27,3 +27,15 @@ async def get_db() -> AsyncSession:
             yield session
         finally:
             await session.close()
+
+
+def ensure_columns() -> None:
+    """轻量迁移：为已存在的旧库补齐后加的列。
+
+    SQLAlchemy 的 create_all 只建表不补列，旧 mindtrace.db 缺 user_text 时
+    查询会报 no such column。这里用 PRAGMA 检查后 ALTER TABLE 一次。
+    """
+    with sync_engine.begin() as conn:
+        cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(sessions)")}
+        if cols and "user_text" not in cols:
+            conn.exec_driver_sql("ALTER TABLE sessions ADD COLUMN user_text TEXT")

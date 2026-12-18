@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import HOST, PORT
-from database import Base, sync_engine
+from database import Base, sync_engine, ensure_columns
 from routers import analyze_router, history_router, feed_router
 from models import HealthResponse
 
@@ -24,6 +24,7 @@ async def lifespan(app: FastAPI):
     """启动时初始化数据库表"""
     logger.info("🚀 MindTrace API 启动中...")
     Base.metadata.create_all(bind=sync_engine)
+    ensure_columns()
     logger.info("✅ 数据库表检查完成")
     yield
     logger.info("👋 MindTrace API 已关闭")

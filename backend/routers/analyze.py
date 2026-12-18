@@ -1,9 +1,11 @@
 """主分析接口 —— POST /api/analyze"""
 import json
 import logging
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
@@ -51,8 +53,10 @@ async def analyze(request: AnalyzeRequest, db: AsyncSession = Depends(get_db)):
     if not char_data or not weather_data:
         raise HTTPException(status_code=400, detail="无效的角色或天气ID")
 
-    # === 0. 安全判定（基于可选文字输入） ===
-    safety = safety_check(request.text)
+    # === 0. 安全判定（当次文本 + 最近 1 轮上下文，safety_spec v1.1 §2.2） ===
+    session_id = request.session_id or str(uuid4())
+    history = await _recent_history(db, request.user_id, session_id)
+    safety = safety_check(request.text, history=history)
     is_guard_refusal = safety.response_template.startswith("REFUSAL_")
     is_blocked = safety.level in ("L2", "L3") or is_guard_refusal
 
@@ -131,9 +135,7 @@ async def analyze(request: AnalyzeRequest, db: AsyncSession = Depends(get_db)):
         result["emotion_summary"] = sanitize_text(result.get("emotion_summary", ""))
 
     # === 6. 保存/更新 session 记录 ===
-    from sqlalchemy import select as _select
-    session_id = request.session_id or str(uuid4())
-    existing = await db.execute(_select(SessionModel).where(SessionModel.id == session_id))
+    existing = await db.execute(select(SessionModel).where(SessionModel.id == session_id))
     existing_record = existing.scalar_one_or_none()
 
     if existing_record is not None:
@@ -151,12 +153,14 @@ async def analyze(request: AnalyzeRequest, db: AsyncSession = Depends(get_db)):
         existing_record.action = result.get("action", char_data.get("action", ""))
         existing_record.drawing_dominant_color = request.drawing.dominant_color or ""
         existing_record.dressUp = json.dumps(request.dressUp, ensure_ascii=False) if request.dressUp else None
+        existing_record.user_text = request.text
         logger.info(f"session {session_id} 已更新（重新生成）")
     else:
         # 首次生成：创建新记录
         session_record = SessionModel(
             id=session_id,
             user_id=request.user_id,
+            created_at=datetime.now(timezone.utc).replace(tzinfo=None),  # 微秒精度，供「最近 1 轮」排序
             character_id=request.character.id,
             character_name=request.character.name or char_data.get("name", ""),
             weather_id=request.weather.id,
@@ -169,6 +173,7 @@ async def analyze(request: AnalyzeRequest, db: AsyncSession = Depends(get_db)):
             action=result.get("action", char_data.get("action", "")),
             drawing_dominant_color=request.drawing.dominant_color or "",
             dressUp=json.dumps(request.dressUp, ensure_ascii=False) if request.dressUp else None,
+            user_text=request.text,
         )
         db.add(session_record)
 
@@ -228,6 +233,22 @@ async def update_story(
 
 
 # ============ 辅助函数 ============
+
+async def _recent_history(db: AsyncSession, user_id: str, session_id: str) -> list[str]:
+    """取该用户最近 1 轮文字输入（排除当前会话），供安全判定做语境保留。
+
+    依据 safety_spec v1.1 §2.2：判定基于当次输入 + 最近 1 轮上下文。
+    只取 user_text 列，不取故事或情绪趋势，避免历史情绪把当前等级拉低。
+    """
+    result = await db.execute(
+        select(SessionModel.user_text)
+        .where(SessionModel.user_id == user_id, SessionModel.id != session_id)
+        .order_by(SessionModel.created_at.desc())
+        .limit(1)
+    )
+    last_text = result.scalar_one_or_none()
+    return [last_text] if last_text else []
+
 
 def _fuse_emotion_tags(char: dict, weather: dict) -> list[str]:
     """融合角色和天气的情绪特征 → 情绪标签列表"""

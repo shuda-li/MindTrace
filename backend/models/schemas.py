@@ -53,6 +53,8 @@ class WeatherInput(BaseModel):
 
 
 # ============ /api/analyze 请求 ============
+MAX_TEXT_LENGTH = 20000  # 文字输入上限；超长部分在进入 Prompt 前截断为 5000 字
+
 class AnalyzeRequest(BaseModel):
     session_id: str = Field(..., min_length=1, max_length=128, description="会话UUID")
     user_id: str = Field(default="demo-user", min_length=1, max_length=64)
@@ -60,6 +62,7 @@ class AnalyzeRequest(BaseModel):
     character: CharacterInput
     weather: WeatherInput
     dressUp: Optional[dict[str, str]] = Field(default=None, description="穿搭数据")
+    text: str = Field(default="", max_length=MAX_TEXT_LENGTH, description="可选的用户文字输入")
 
     @field_validator("dressUp")
     @classmethod
@@ -81,6 +84,18 @@ class RagSource(BaseModel):
     score: float = Field(..., description="TF-IDF 检索得分")
 
 
+class SafetyResource(BaseModel):
+    id: str
+    name: str
+    number: str
+    desc: str = ""
+
+
+class SafetyInfo(BaseModel):
+    level: str = Field(..., description="风险等级 L0 / L1 / L2 / L3")
+    resources: list[SafetyResource] = Field(default_factory=list)
+
+
 class AnalyzeResponse(BaseModel):
     session_id: str
     emotion_summary: str
@@ -89,6 +104,7 @@ class AnalyzeResponse(BaseModel):
     comfort_level: str      # high / medium / low
     route: str              # crisis / gentle / explore / positive
     rag_sources: list[RagSource] = Field(default_factory=list)
+    safety: SafetyInfo
 
 
 # ============ /api/story/{id} 请求 ============

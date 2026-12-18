@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from database.schema import UserMemory, Session, User
 from services.llm_service import generate_memory_summary
+from services.safety import sanitize_text
 from config import MEMORY_WINDOW
 
 logger = logging.getLogger(__name__)
@@ -56,6 +57,7 @@ async def update_user_memory(
     db: AsyncSession,
     user_id: str,
     session_result: dict,
+    allow_llm: bool = True,
 ) -> None:
     """
     每次会话完成后更新用户记忆。
@@ -64,6 +66,7 @@ async def update_user_memory(
     update_user_memory(user_id, session_result)
 
     session_result 应包含: emotion_tags, route, comfort_level
+    allow_llm=False 时摘要走模板降级（危机/拒答场景不调用 LLM）
     """
     # 1. 确保用户存在
     await _ensure_user(db, user_id)
@@ -94,8 +97,8 @@ async def update_user_memory(
     # 5. 计算情绪趋势
     trend = _compute_trend(recent)
 
-    # 6. LLM 生成新摘要
-    summary = await generate_memory_summary(recent, trend)
+    # 6. LLM 生成新摘要（过滤医疗化表述，危机/拒答场景不调用 LLM）
+    summary = sanitize_text(await generate_memory_summary(recent, trend, allow_llm=allow_llm))
 
     # 7. 写入 / 更新
     if mem is None:

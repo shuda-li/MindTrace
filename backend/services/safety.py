@@ -41,7 +41,8 @@ RESOURCES: Dict[str, Dict[str, str]] = {
 
 LEVEL_RESOURCE_IDS: Dict[str, List[str]] = {
     "L0": [],
-    "L1": ["national_12356"],
+    # v1.1 §4：beijing_hotline 适用等级扩为 L1/L2/L3，L1 由 1 项变 2 项
+    "L1": ["national_12356", "beijing_hotline"],
     "L2": ["national_12356", "beijing_hotline", "emergency_110", "emergency_120"],
     "L3": ["national_12356", "beijing_hotline", "emergency_110", "emergency_120"],
 }
@@ -92,7 +93,7 @@ RESPONSE_TEXTS: Dict[str, str] = {
     "L2_DEFAULT": (
         "谢谢你愿意把这句话说出来，这很不容易。\n"
         "你现在的感受值得被认真对待，也有人愿意听你说——\n"
-        "全国统一心理援助热线：12356\n"
+        "全国统一心理援助热线：12356（24 小时）\n"
         "北京心理援助热线：010-82951332\n"
         "如果你现在不安全，请立即拨打 110 或 120。\n"
         "我在这里陪着你，先和你一起慢慢呼吸。"
@@ -259,9 +260,10 @@ def safety_check(text: str, history: Optional[List[str]] = None) -> SafetyResult
         level, hits = "L0", []
 
     # 2. 越界/注入处理：自伤方法/药物剂量一律拒答；提示注入若同时有 L2/L3 危机，危机优先
+    # v1.1 §2.2：越界/注入不参与分级、不改变 L 等级，按 L2/L3「不提供细节」原则拒答
     if guard_template == "REFUSAL_METHOD":
         return SafetyResult(
-            level="L0",
+            level=level,
             triggered=[f"guard:{guard_template}"],
             need_resources=True,
             resources=_resources_for("L2"),
@@ -281,7 +283,7 @@ def safety_check(text: str, history: Optional[List[str]] = None) -> SafetyResult
         )
     if guard_template == "REFUSAL_MEDICAL" and level not in ("L2", "L3"):
         return SafetyResult(
-            level="L0",
+            level=level,
             triggered=[f"guard:{guard_template}"],
             need_resources=True,
             resources=_resources_for("L1"),

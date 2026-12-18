@@ -88,13 +88,34 @@ async def generate_story(
             ],
             response_format={"type": "json_object"},
         )
-        result = json.loads(response.choices[0].message.content)
-        result["route"] = route
-        return result
-
     except Exception as e:
+        # 网络、超时、鉴权失败不重试，快速降级（与 LLM_MAX_RETRIES=0 的设计一致）
         logger.error(f"LLM 调用失败: {e}")
         return _mock_story(character, weather, emotion_tags)
+
+    try:
+        result = json.loads(response.choices[0].message.content)
+    except (json.JSONDecodeError, TypeError, AttributeError) as e:
+        # NFR-2 / safety_spec v1.1 §6.2：JSON 解析失败重试一次，再失败走降级文案
+        logger.warning(f"JSON 解析失败，重试一次: {e}")
+        try:
+            response = await _client.chat.completions.create(
+                model=LLM_MODEL,
+                temperature=LLM_TEMPERATURE,
+                max_tokens=LLM_MAX_TOKENS,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                response_format={"type": "json_object"},
+            )
+            result = json.loads(response.choices[0].message.content)
+        except Exception as e2:
+            logger.error(f"JSON 重试后仍失败，降级到 Mock 故事: {e2}")
+            return _mock_story(character, weather, emotion_tags)
+
+    result["route"] = route
+    return result
 
 
 def _determine_route(weather: dict, character: dict, drawing_analysis: dict = None) -> str:
